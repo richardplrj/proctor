@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ProctorAudit</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 320px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 13px;
+      background: #0f0f1a;
+      color: #cdd6f4;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: #1a1a2e;
+      border-bottom: 2px solid #00e5ff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #00e5ff;
+      box-shadow: 0 0 6px #00e5ff;
+    }
+    .header h1  { font-size: 14px; font-weight: 700; color: #00e5ff; }
+    .header .version { font-size: 10px; color: #6c7086; margin-left: auto; }
+
+    /* ── Warning ── */
+    .warning {
+      background: #2a1a00;
+      border-left: 3px solid #f9a825;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: #f9a825;
+    }
+
+    .section { padding: 10px 12px; border-bottom: 1px solid #1e1e2e; }
+    .section-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: #6c7086;
+      margin-bottom: 8px;
+    }
+
+    /* ── Big ON/OFF toggle ── */
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1e1e2e;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+    }
+    .toggle-label-group { display: flex; flex-direction: column; gap: 2px; }
+    .toggle-title { font-size: 13px; font-weight: 700; color: #cdd6f4; }
+    .toggle-sub   { font-size: 11px; color: #6c7086; }
+
+    /* pill toggle */
+    .pill-toggle { position: relative; display: inline-block; width: 52px; height: 28px; cursor: pointer; }
+    .pill-toggle input { display: none; }
+    .pill-track {
+      position: absolute; inset: 0;
+      background: #313244;
+      border-radius: 28px;
+      transition: background .2s;
+    }
+    .pill-thumb {
+      position: absolute;
+      width: 22px; height: 22px;
+      top: 3px; left: 3px;
+      background: #6c7086;
+      border-radius: 50%;
+      transition: transform .2s, background .2s;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+    }
+    .pill-toggle input:checked ~ .pill-track  { background: #00524f; }
+    .pill-toggle input:checked ~ .pill-thumb  { transform: translateX(24px); background: #00e5ff; }
+
+    /* status badge */
+    #status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .4px;
+      margin-bottom: 8px;
+    }
+    .badge-on  { background: #0d3b30; color: #a6e3a1; border: 1px solid #1e5e48; }
+    .badge-off { background: #3b2600; color: #f9a825; border: 1px solid #6b4200; }
+
+    /* ── Small buttons ── */
+    .btn {
+      width: 100%;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s;
+      margin-top: 5px;
+    }
+    .btn:hover { opacity: .85; }
+    .btn-secondary { background: #1e1e2e; color: #cdd6f4; border: 1px solid #313244; }
+
+    /* ── Activity log ── */
+    #status-log {
+      background: #0d0d17;
+      border: 1px solid #1e1e2e;
+      border-radius: 4px;
+      padding: 6px 8px;
+      height: 72px;
+      overflow-y: auto;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 10px;
+      color: #a6e3a1;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-top: 8px;
+    }
+
+    .footer { padding: 6px 12px; font-size: 10px; color: #45475a; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-dot"></div>
+    <h1>ProctorAudit</h1>
+    <span class="version">v4.0.0</span>
+  </div>
+
+  <div class="warning">For internal security testing of owned systems only.</div>
+
+  <!-- Main toggle -->
+  <div class="section">
+    <div class="section-title">Suppression Control</div>
+
+    <div class="toggle-wrap">
+      <div class="toggle-label-group">
+        <span class="toggle-title">Event Suppression</span>
+        <span class="toggle-sub">blur · focus · visibilitychange · fullscreenchange</span>
+      </div>
+      <label class="pill-toggle">
+        <input type="checkbox" id="master-toggle" checked />
+        <div class="pill-track"></div>
+        <div class="pill-thumb"></div>
+      </label>
+    </div>
+
+    <div id="status-badge" class="badge-on">● SUPPRESSION ON</div>
+
+    <div id="status-log">Active. Suppression is ON. Events are being blocked.</div>
+  </div>
+
+  <!-- Log buttons -->
+  <div class="section">
+    <div class="section-title">Logs</div>
+    <button class="btn btn-secondary" id="btn-listeners">Show Detected Listeners</button>
+    <button class="btn btn-secondary" id="btn-suppressed">Show Blocked Events</button>
+  </div>
+
+  <div class="footer">Open DevTools Console for detailed output.</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
